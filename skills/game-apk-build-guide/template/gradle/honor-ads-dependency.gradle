@@ -1,0 +1,17 @@
+// ============================================================
+// 荣耀广告 SDK 依赖配置模板
+// 使用前请验证远端仓库可用性：
+//   curl -sL -o /dev/null -w "%{http_code}" \
+//     "https://developer.hihonor.com/repo/com/hihonor/mcs/ads-lite/1.0.40.300/ads-lite-1.0.40.300.pom"
+//
+// 200 = 可用 | 404 = 不存在
+// ============================================================
+
+dependencies {
+    // 荣耀广告 SDK（YS 渠道 SDK 依赖旧版 mcs 包名）
+    implementation 'com.hihonor.mcs:ads-lite:1.0.40.300'
+    implementation 'com.hihonor.mcs:ads-tools:1.0.40.300'
+
+    // 如果使用新版 mcs.lite 包名（需验证仓库是否存在）
+    // implementation 'com.hihonor.mcs.lite:ads-lite:16.0.7.300'
+}

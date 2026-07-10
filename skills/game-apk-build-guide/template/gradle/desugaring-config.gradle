@@ -1,0 +1,27 @@
+// Java 8+ API Desugaring 配置模板
+// 当项目使用 Java 8+ API 且 minSdkVersion < 26 时必须启用
+
+// Step 1: 在 dependencies 块中添加
+dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:1.1.5'
+    // 其他依赖...
+}
+
+// Step 2: 在 android.compileOptions 块中启用
+android {
+    compileOptions {
+        coreLibraryDesugaringEnabled true
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+// 常见触发场景:
+// - Google Firebase/Analytics 数据传输库 (CctTransportBackend)
+// - 使用 java.time API 的第三方库
+// - 使用 Java 8 集合方法 (如 List.of(), Map.of()) 的代码
+// - 使用 java.util.stream 的代码
+
+// 诊断方法:
+// adb logcat -b crash -d | grep "j\$"
+// 如果看到 NoClassDefFoundError: j$/util/Desugar* 类错误，说明需要启用 desugaring

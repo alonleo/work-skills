@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  public.xml — FakerAndroid 项目必备的资源 ID 映射文件
+  ==========================================================
+  解决的问题:
+    AAPT2 在 processXxxResources 阶段读取 public.txt, 若该文件为 0 字节
+    则报 "failed reading stable ID file", 整个变体构建失败.
+
+  使用方法:
+    1. 把此文件放到 app/src/main/res/values/public.xml
+    2. 按项目实际资源 (strings/styles/layouts/mipmaps/drawables 等) 修改
+    3. 资源 ID 格式: 0x7f + 类型码 + 序号
+         类型码: attr=01 / drawable=02 / mipmap=03 / id=04 / layout=05
+                raw=06 / string=07 / style=08 / integer=09 / dimen=0a
+                color=0b / bool=0c / array=0e / anim=11 / xml=12
+       示例: app_name (string) → 0x7f070000
+            app_icon (mipmap) → 0x7f030000
+    4. 若原 APK 是用 apktool 反编译的, 资源 ID 必须与原 APK 一致, 才能
+       保证原始 smali 代码中 const v0, 0x7f070000 这类引用继续生效.
+
+  ⚠️ 注意:
+    - public.xml 必须至少含一条 <public> 条目, 空文件仍会致 AAPT2 失败.
+    - Gradle build cache 可能缓存空 public.txt, 填好后如仍报错, 用
+      `./gradlew :app:stableIdsDebug --rerun-tasks --no-build-cache` 强刷.
+-->
+<resources>
+    <!-- string 类型 (0x07) -->
+    <public type="string" name="app_name" id="0x7f070000" />
+    <public type="string" name="game_view_content_description" id="0x7f070001" />
+
+    <!-- style 类型 (0x08) -->
+    <public type="style" name="BaseUnityTheme" id="0x7f080000" />
+    <public type="style" name="UnityThemeSelector" id="0x7f080001" />
+    <public type="style" name="UnityThemeSelector.Translucent" id="0x7f080002" />
+
+    <!-- mipmap 类型 (0x03) -->
+    <public type="mipmap" name="app_icon" id="0x7f030000" />
+
+    <!-- layout 类型 (0x05) -->
+    <public type="layout" name="layout_unity_splash" id="0x7f050000" />
+</resources>

@@ -1,0 +1,59 @@
+// ============================================================
+// FakerAndroid stableIds 修复 (v2.4.0)
+// ============================================================
+// 历史: 早期方案 (v2.0.0) 只是在 processResources 前 createNewFile()
+//       一个空 public.txt, 但空文件同样会使 AAPT2 报
+//       "failed reading stable ID file", 因此旧 hook 已不再适用.
+//
+// 现方案: 在 processResources 前检查 public.xml 是否存在且包含 <public>
+//         条目; 若否, 注入一条 placeholder 条目后再继续.
+//         同时确保 stableIds 产物目录存在, 防止目录缺失导致任务失败.
+//
+// 用法: 在 app/build.gradle 底部 apply this file:
+//       apply from: "$rootDir/.agents/skills/game-apk-build-guide/tools/gradle-stableids-fix.gradle"
+// ============================================================
+
+tasks.whenTaskAdded { task ->
+    if (task.name.startsWith('process') && task.name.endsWith('Resources')) {
+        task.doFirst {
+            // 1. 解析当前 variant 名 (Debug/Release)
+            def variant = task.name - 'process' - 'Resources'
+
+            // 2. 确保 stableIds 产物目录存在
+            def outDir = file("build/intermediates/stableids/${variant}/out")
+            if (!outDir.exists()) outDir.mkdirs()
+
+            // 3. 检查 public.xml 是否存在且包含 <public> 条目
+            def resValuesDirs = android.sourceSets.main.res.srcDirs.collect { new File(it, 'values') }
+            def publicXml = resValuesDirs
+                .find { new File(it, 'public.xml').exists() }
+                ?.let { new File(it, 'public.xml') }
+
+            def needsInject = true
+            if (publicXml != null && publicXml.exists()) {
+                def content = publicXml.text
+                needsInject = !(content =~ /<public\s+/ )
+            }
+
+            if (needsInject) {
+                logger.warn("[stableIdsFix] public.xml 缺失或无 <public> 条目, 注入 placeholder")
+                // 取 applicationId 作为 public.txt 的 package 前缀
+                def appId = android.defaultConfig.applicationId
+                def placeholder = """<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <public type="string" name="app_name" id="0x7f070000" />
+</resources>
+"""
+                resValuesDirs.each { dir ->
+                    if (!dir.exists()) dir.mkdirs()
+                    new File(dir, 'public.xml').text = placeholder
+                }
+            }
+
+            // 4. 强制重跑 stableIds 任务 (避免 build cache 中毒)
+            tasks.findAll { it.name == "stableIds${variant}" }.each {
+                it.outputs.upToDateWhen { false }
+            }
+        }
+    }
+}
